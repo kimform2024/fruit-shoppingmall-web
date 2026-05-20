@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🛒 장바구니 - 프레시과일</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .page-hero {
+      background: linear-gradient(135deg, var(--green-dark), var(--green));
+      padding: 36px 20px;
+      text-align: center;
+    }
+    .page-hero h1 { font-family: 'Noto Serif KR',serif; font-size: 1.8rem; color: var(--white); }
+    .page-hero p  { color: rgba(255,255,255,.7); font-size: .9rem; margin-top: 6px; }
+
+    .cart-layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 28px;
+      padding: 48px 0 80px;
+    }
+
+    /* ── 상품 목록 ── */
+    .cart-items { display: flex; flex-direction: column; gap: 14px; }
+
+    .cart-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .item-emoji { font-size: 2.8rem; width: 56px; text-align: center; flex-shrink: 0; }
+
+    .item-info { flex: 1; min-width: 0; }
+    .item-name { font-weight: 700; font-size: 1rem; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-price-each { font-size: .82rem; color: var(--gray-3); }
+
+    .qty-control {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      border: 1.5px solid var(--gray-2);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      width: 32px;
+      height: 32px;
+      background: var(--gray-1);
+      border: none;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      color: var(--gray-4);
+    }
+    .qty-btn:hover { background: var(--green-pale); color: var(--green-dark); }
+
+    .qty-num {
+      width: 36px;
+      text-align: center;
+      font-weight: 700;
+      font-size: .9rem;
+      background: var(--white);
+    }
+
+    .item-subtotal {
+      font-weight: 700;
+      color: var(--orange);
+      font-size: 1rem;
+      min-width: 80px;
+      text-align: right;
+    }
+
+    .item-del {
+      background: none;
+      border: none;
+      color: var(--gray-3);
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 4px;
+      transition: var(--transition);
+    }
+    .item-del:hover { color: var(--red); transform: scale(1.15); }
+
+    /* ── 요약 사이드바 ── */
+    .cart-summary {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 24px;
+      height: fit-content;
+      position: sticky;
+      top: 90px;
+    }
+
+    .summary-title {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: var(--green-dark);
+      border-bottom: 2px solid var(--green-pale);
+      padding-bottom: 12px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: .9rem;
+      color: var(--gray-4);
+    }
+
+    .summary-row.total {
+      border-top: 2px solid var(--green-pale);
+      padding-top: 14px;
+      margin-top: 14px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .summary-row.total .amount { color: var(--orange); font-size: 1.25rem; }
+
+    .free-ship-notice {
+      background: var(--green-pale);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: .8rem;
+      color: var(--green-dark);
+      margin: 14px 0;
+      text-align: center;
+    }
+
+    .clear-cart-btn {
+      background: none;
+      border: none;
+      color: var(--gray-3);
+      font-size: .8rem;
+      cursor: pointer;
+      text-decoration: underline;
+      margin-top: 10px;
+      width: 100%;
+      text-align: center;
+    }
+    .clear-cart-btn:hover { color: var(--red); }
+
+    @media (max-width: 768px) {
+      .cart-layout { grid-template-columns: 1fr; }
+      .cart-summary { position: static; }
+      .item-subtotal { display: none; }
+    }
+
+    @media (max-width: 480px) {
+      .cart-item { padding: 12px 14px; gap: 10px; }
+      .item-emoji { font-size: 2rem; width: 40px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo"><span class="logo-icon">🍓</span>프레시과일</a>
+    <nav><ul class="nav-links">
+      <li><a href="index.html">홈</a></li>
+      <li><a href="cart.html" class="cart-badge active">
+        🛒 장바구니 <span class="cart-count" id="cart-count">0</span>
+      </a></li>
+    </ul></nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <h1>🛒 장바구니</h1>
+  <p>담으신 과일을 확인하고 주문해 보세요</p>
+</section>
+
+<div class="container">
+  <div class="cart-layout">
+    <!-- 아이템 목록 -->
+    <div id="cart-items" class="cart-items">
+      <div class="spinner-wrap"><div class="spinner"></div></div>
+    </div>
+
+    <!-- 요약 -->
+    <aside class="cart-summary">
+      <div class="summary-title">💳 주문 요약</div>
+      <div class="summary-row">
+        <span>상품 수</span><span id="sum-count">0개</span>
+      </div>
+      <div class="summary-row">
+        <span>상품 금액</span><span id="sum-goods">0원</span>
+      </div>
+      <div class="summary-row">
+        <span>배송비</span><span id="sum-ship">3,000원</span>
+      </div>
+      <div class="free-ship-notice" id="ship-notice">
+        🚚 30,000원 이상 구매 시 무료배송!
+      </div>
+      <div class="summary-row total">
+        <span>총 결제금액</span>
+        <span class="amount" id="sum-total">0원</span>
+      </div>
+      <a href="checkout.html" class="btn btn-orange btn-lg btn-full" id="checkout-btn">주문하기 →</a>
+      <a href="index.html" class="btn btn-outline btn-full" style="margin-top:10px">쇼핑 계속하기</a>
+      <button class="clear-cart-btn" id="clear-btn">장바구니 비우기</button>
+    </aside>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <p>© 2025 프레시과일 · 신선함의 기준</p>
+</footer>
+
+<script type="module">
+  import { Cart, showToast, formatPrice, initCartBadge } from './js/utils.js';
+
+  const SHIP_FEE  = 3000;
+  const FREE_SHIP = 30000;
+
+  function render() {
+    const items  = Cart.getAll();
+    const itemEl = document.getElementById('cart-items');
+
+    if (!items.length) {
+      itemEl.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">🛒</div>
+          <h3>장바구니가 비어 있습니다</h3>
+          <p>마음에 드는 과일을 담아보세요!</p>
+          <a href="index.html" class="btn btn-primary" style="margin-top:18px">쇼핑하러 가기</a>
+        </div>`;
+      updateSummary([], 0);
+      document.getElementById('checkout-btn').style.pointerEvents = 'none';
+      document.getElementById('checkout-btn').style.opacity = '.5';
+      return;
+    }
+
+    itemEl.innerHTML = items.map(item => `
+      <div class="cart-item" data-id="${item.id}">
+        <div class="item-emoji">${item.emoji}</div>
+        <div class="item-info">
+          <div class="item-name">${item.name}</div>
+          <div class="item-price-each">${formatPrice(item.price)} / 개</div>
+        </div>
+        <div class="qty-control">
+          <button class="qty-btn" data-action="minus" data-id="${item.id}">−</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" data-action="plus"  data-id="${item.id}">+</button>
+        </div>
+        <div class="item-subtotal">${formatPrice(item.price * item.qty)}</div>
+        <button class="item-del" data-id="${item.id}" title="삭제">✕</button>
+      </div>`).join('');
+
+    /* 이벤트 */
+    itemEl.querySelectorAll('.qty-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id  = btn.dataset.id;
+        const cur = Cart.getAll().find(i => i.id === id);
+        if (!cur) return;
+        const newQty = btn.dataset.action === 'plus' ? cur.qty + 1 : cur.qty - 1;
+        Cart.updateQty(id, newQty);
+        render();
+      });
+    });
+
+    itemEl.querySelectorAll('.item-del').forEach(btn => {
+      btn.addEventListener('click', () => {
+        Cart.remove(btn.dataset.id);
+        showToast('상품을 삭제했습니다.');
+        render();
+      });
+    });
+
+    const goods = Cart.total();
+    const ship  = goods >= FREE_SHIP ? 0 : SHIP_FEE;
+    updateSummary(items, goods, ship);
+  }
+
+  function updateSummary(items, goods, ship = SHIP_FEE) {
+    document.getElementById('sum-count').textContent  = `${Cart.count()}개`;
+    document.getElementById('sum-goods').textContent  = formatPrice(goods);
+    document.getElementById('sum-ship').textContent   = ship === 0 ? '무료 🎉' : formatPrice(ship);
+    document.getElementById('sum-total').textContent  = formatPrice(goods + ship);
+    const notice = document.getElementById('ship-notice');
+    if (goods >= FREE_SHIP) {
+      notice.textContent = '🎉 무료배송 혜택이 적용되었습니다!';
+      notice.style.background = '#d4edda';
+    } else {
+      const remain = FREE_SHIP - goods;
+      notice.textContent = `🚚 ${formatPrice(remain)} 더 담으면 무료배송!`;
+    }
+  }
+
+  document.getElementById('clear-btn').addEventListener('click', () => {
+    if (confirm('장바구니를 모두 비울까요?')) {
+      Cart.clear();
+      showToast('장바구니를 비웠습니다.');
+      render();
+    }
+  });
+
+  initCartBadge();
+  render();
+</script>
+
+</body>
+</html>

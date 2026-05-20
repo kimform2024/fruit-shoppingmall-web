@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🔧 관리자 - 프레시과일</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body { background: var(--gray-1); }
+
+    /* ── 관리자 헤더 ── */
+    .admin-header {
+      background: var(--brown);
+    }
+
+    /* ── 탭 ── */
+    .admin-tabs {
+      background: var(--white);
+      border-bottom: 2px solid var(--gray-2);
+      padding: 0 20px;
+      display: flex;
+      gap: 0;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .tab-btn {
+      padding: 16px 24px;
+      border: none;
+      background: none;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: .9rem;
+      font-weight: 600;
+      color: var(--gray-3);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: var(--transition);
+    }
+
+    .tab-btn:hover { color: var(--green); }
+    .tab-btn.active { color: var(--green-dark); border-bottom-color: var(--green); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── 레이아웃 ── */
+    .admin-body {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    /* ── 상품 등록 폼 ── */
+    .add-product-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 28px;
+      margin-bottom: 28px;
+    }
+
+    .card-title {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--green-pale);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .two-col   { display: grid; grid-template-columns: 1fr 1fr;     gap: 14px; }
+
+    /* ── 상품 테이블 ── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .88rem;
+    }
+
+    .data-table th {
+      background: var(--green-pale);
+      color: var(--green-dark);
+      font-weight: 700;
+      padding: 12px 14px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--gray-1);
+      color: var(--text);
+      vertical-align: middle;
+    }
+
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: var(--gray-1); }
+
+    .table-wrap {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .table-responsive { overflow-x: auto; }
+
+    /* ── 통계 카드 ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+    }
+
+    .stat-card .stat-icon { font-size: 2rem; margin-bottom: 8px; }
+    .stat-card .stat-val  { font-size: 1.4rem; font-weight: 700; color: var(--green-dark); }
+    .stat-card .stat-lbl  { font-size: .8rem; color: var(--gray-3); margin-top: 4px; }
+
+    /* ── 주문 상태 뱃지 ── */
+    .status-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: .75rem;
+      font-weight: 700;
+    }
+
+    .s-접수   { background: #e3f2fd; color: #1565c0; }
+    .s-처리중  { background: var(--orange-light); color: var(--orange); }
+    .s-배송중  { background: #f3e5f5; color: #7b1fa2; }
+    .s-완료   { background: var(--green-pale); color: var(--green-dark); }
+    .s-취소   { background: #fde8e6; color: var(--red); }
+
+    /* ── 주문 상세 ── */
+    .order-row { cursor: pointer; }
+    .order-detail-row td {
+      background: var(--gray-1);
+      padding: 0 !important;
+    }
+    .order-detail-inner {
+      padding: 16px;
+      display: none;
+    }
+    .order-detail-row.open .order-detail-inner { display: block; }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      font-size: .85rem;
+    }
+
+    .detail-block { background: var(--white); border-radius: var(--radius-sm); padding: 14px; }
+    .detail-block strong { display: block; margin-bottom: 6px; color: var(--green-dark); }
+    .detail-block p { color: var(--gray-4); line-height: 1.7; }
+
+    .select-status {
+      padding: 4px 8px;
+      border: 1px solid var(--gray-2);
+      border-radius: var(--radius-sm);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: .8rem;
+      cursor: pointer;
+    }
+
+    @media(max-width: 900px) {
+      .three-col { grid-template-columns: 1fr 1fr; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media(max-width: 600px) {
+      .three-col, .two-col { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .tab-btn { padding: 12px 14px; font-size: .82rem; }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header admin-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo"><span class="logo-icon">🍓</span>프레시과일 관리자</a>
+    <nav><ul class="nav-links">
+      <li><a href="index.html">← 쇼핑몰로</a></li>
+    </ul></nav>
+  </div>
+</header>
+
+<!-- 탭 -->
+<div style="background:var(--white); box-shadow:var(--shadow-sm);">
+  <div class="admin-tabs">
+    <button class="tab-btn active" data-tab="orders">📋 주문 목록</button>
+    <button class="tab-btn" data-tab="products">🍎 상품 관리</button>
+  </div>
+</div>
+
+<div class="admin-body">
+
+  <!-- ══ 주문 목록 탭 ══ -->
+  <div class="tab-panel active" id="tab-orders">
+
+    <!-- 통계 -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div class="stat-val" id="stat-total">0</div>
+        <div class="stat-lbl">전체 주문</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-val" id="stat-new">0</div>
+        <div class="stat-lbl">신규 접수</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🚚</div>
+        <div class="stat-val" id="stat-ship">0</div>
+        <div class="stat-lbl">배송중</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-val" id="stat-revenue">0</div>
+        <div class="stat-lbl">총 매출 (원)</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>▸</th>
+              <th>주문번호</th>
+              <th>주문자</th>
+              <th>상품</th>
+              <th>결제금액</th>
+              <th>결제수단</th>
+              <th>상태</th>
+              <th>주문일시</th>
+            </tr>
+          </thead>
+          <tbody id="orders-tbody">
+            <tr><td colspan="8">
+              <div class="spinner-wrap"><div class="spinner"></div></div>
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 상품 관리 탭 ══ -->
+  <div class="tab-panel" id="tab-products">
+
+    <!-- 상품 등록 폼 -->
+    <div class="add-product-card">
+      <div class="card-title">➕ 상품 등록</div>
+      <div class="three-col">
+        <div class="form-group">
+          <label>상품명 *</label>
+          <input type="text" id="p-name" placeholder="예) 제주 한라봉" />
+        </div>
+        <div class="form-group">
+          <label>카테고리 *</label>
+          <select id="p-cat">
+            <option value="">선택하세요</option>
+            <option value="딸기류">🍓 딸기류</option>
+            <option value="감귤류">🍊 감귤류</option>
+            <option value="핵과류">🍑 핵과류</option>
+            <option value="포도류">🍇 포도류</option>
+            <option value="기타">🥭 기타</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>이모지</label>
+          <input type="text" id="p-emoji" placeholder="🍊" maxlength="4" />
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="form-group">
+          <label>가격 (원) *</label>
+          <input type="number" id="p-price" placeholder="12000" min="0" />
+        </div>
+        <div class="form-group">
+          <label>단위</label>
+          <input type="text" id="p-unit" placeholder="1kg" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>상품 설명</label>
+        <textarea id="p-desc" placeholder="상품에 대한 간단한 설명을 입력하세요" rows="3"></textarea>
+      </div>
+      <button class="btn btn-primary" id="add-product-btn">상품 등록하기</button>
+    </div>
+
+    <!-- 상품 목록 -->
+    <div class="table-wrap">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>이모지</th>
+              <th>상품명</th>
+              <th>카테고리</th>
+              <th>가격</th>
+              <th>단위</th>
+              <th>설명</th>
+              <th>삭제</th>
+            </tr>
+          </thead>
+          <tbody id="products-tbody">
+            <tr><td colspan="7">
+              <div class="spinner-wrap"><div class="spinner"></div></div>
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="site-footer">
+  <p>© 2025 프레시과일 관리자 페이지</p>
+</footer>
+
+<script type="module">
+  import { db } from './js/firebase-config.js';
+  import {
+    collection, getDocs, addDoc, deleteDoc, doc,
+    updateDoc, serverTimestamp, orderBy, query
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { showToast, formatPrice } from './js/utils.js';
+
+  /* ── 탭 전환 ── */
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+    });
+  });
+
+  /* ══ 주문 목록 ══ */
+  async function loadOrders() {
+    try {
+      const q    = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
+      const snap = await getDocs(q);
+      const orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderOrders(orders);
+    } catch(e) {
+      document.getElementById('orders-tbody').innerHTML =
+        `<tr><td colspan="8" class="empty-state" style="text-align:center;padding:40px;color:var(--gray-3)">
+          ⚠️ 주문을 불러오지 못했습니다 (${e.message})</td></tr>`;
+    }
+  }
+
+  function renderOrders(orders) {
+    /* 통계 */
+    document.getElementById('stat-total').textContent   = orders.length;
+    document.getElementById('stat-new').textContent     = orders.filter(o => o.status === '주문접수').length;
+    document.getElementById('stat-ship').textContent    = orders.filter(o => o.status === '배송중').length;
+    document.getElementById('stat-revenue').textContent =
+      orders.reduce((s, o) => s + (o.totalAmt || 0), 0).toLocaleString('ko-KR');
+
+    const tbody = document.getElementById('orders-tbody');
+    if (!orders.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--gray-3)">
+        주문이 없습니다.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = orders.map((o, i) => {
+      const date = o.createdAt?.toDate
+        ? o.createdAt.toDate().toLocaleString('ko-KR', { timeZone:'Asia/Seoul' })
+        : '—';
+      const itemSummary = (o.items || []).map(it => `${it.emoji||'🍎'}${it.name}×${it.qty}`).join(', ');
+      const sc = { '주문접수':'접수', '처리중':'처리중', '배송중':'배송중', '완료':'완료', '취소':'취소' };
+
+      return `
+        <tr class="order-row" data-idx="${i}">
+          <td style="color:var(--gray-3);font-size:.8rem;">▸</td>
+          <td style="font-size:.78rem;color:var(--gray-3);">${o.id.slice(0,8)}</td>
+          <td>${o.buyer?.name || '—'}<br><small style="color:var(--gray-3)">${o.buyer?.phone||''}</small></td>
+          <td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${itemSummary}">${itemSummary}</td>
+          <td style="font-weight:700;color:var(--orange)">${formatPrice(o.totalAmt||0)}</td>
+          <td>${o.payment||'—'}</td>
+          <td>
+            <select class="select-status" data-id="${o.id}">
+              ${['주문접수','처리중','배송중','완료','취소'].map(s =>
+                `<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}
+            </select>
+          </td>
+          <td style="font-size:.8rem;white-space:nowrap">${date}</td>
+        </tr>
+        <tr class="order-detail-row" id="detail-${i}">
+          <td colspan="8">
+            <div class="order-detail-inner">
+              <div class="detail-grid">
+                <div class="detail-block">
+                  <strong>🚚 배송 정보</strong>
+                  <p>${o.receiver?.name||'—'} / ${o.receiver?.phone||''}<br>
+                  ${o.receiver?.address||''}<br>
+                  메모: ${o.receiver?.memo||'없음'}</p>
+                </div>
+                <div class="detail-block">
+                  <strong>🛒 주문 상품</strong>
+                  <p>${(o.items||[]).map(it =>
+                    `${it.emoji||'🍎'} ${it.name} × ${it.qty} = ${formatPrice(it.price*it.qty)}`
+                  ).join('<br>')}</p>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+
+    /* 상세 토글 */
+    tbody.querySelectorAll('.order-row').forEach(row => {
+      row.addEventListener('click', e => {
+        if (e.target.tagName === 'SELECT') return;
+        const idx    = row.dataset.idx;
+        const detail = document.getElementById(`detail-${idx}`);
+        const inner  = detail.querySelector('.order-detail-inner');
+        inner.style.display = inner.style.display === 'block' ? 'none' : 'block';
+        row.querySelector('td:first-child').textContent =
+          inner.style.display === 'block' ? '▾' : '▸';
+      });
+    });
+
+    /* 상태 변경 */
+    tbody.querySelectorAll('.select-status').forEach(sel => {
+      sel.addEventListener('change', async () => {
+        try {
+          await updateDoc(doc(db, 'orders', sel.dataset.id), { status: sel.value });
+          showToast(`상태를 [${sel.value}]로 변경했습니다.`);
+        } catch(e) {
+          showToast('상태 변경 실패', 'error');
+        }
+      });
+    });
+  }
+
+  /* ══ 상품 관리 ══ */
+  async function loadProducts() {
+    try {
+      const snap = await getDocs(collection(db, 'products'));
+      const prods = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderProducts(prods);
+    } catch(e) {
+      document.getElementById('products-tbody').innerHTML =
+        `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--red)">
+          ⚠️ 상품 로드 실패 (${e.message})</td></tr>`;
+    }
+  }
+
+  function renderProducts(prods) {
+    const tbody = document.getElementById('products-tbody');
+    if (!prods.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--gray-3)">
+        등록된 상품이 없습니다.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = prods.map(p => `
+      <tr>
+        <td style="font-size:1.5rem">${p.emoji||'🍎'}</td>
+        <td><strong>${p.name}</strong></td>
+        <td><span class="badge badge-green">${p.category||'—'}</span></td>
+        <td style="font-weight:700;color:var(--orange)">${formatPrice(p.price)}</td>
+        <td>${p.unit||'—'}</td>
+        <td style="color:var(--gray-3);font-size:.82rem">${p.description||'—'}</td>
+        <td>
+          <button class="btn btn-danger btn-sm del-btn" data-id="${p.id}">삭제</button>
+        </td>
+      </tr>`).join('');
+
+    tbody.querySelectorAll('.del-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('정말 삭제할까요?')) return;
+        try {
+          await deleteDoc(doc(db, 'products', btn.dataset.id));
+          showToast('상품을 삭제했습니다.');
+          loadProducts();
+        } catch(e) {
+          showToast('삭제 실패', 'error');
+        }
+      });
+    });
+  }
+
+  /* 상품 등록 */
+  document.getElementById('add-product-btn').addEventListener('click', async () => {
+    const name  = document.getElementById('p-name').value.trim();
+    const cat   = document.getElementById('p-cat').value;
+    const price = Number(document.getElementById('p-price').value);
+
+    if (!name)      { showToast('상품명을 입력하세요.', 'error'); return; }
+    if (!cat)       { showToast('카테고리를 선택하세요.', 'error'); return; }
+    if (!price || price < 0) { showToast('올바른 가격을 입력하세요.', 'error'); return; }
+
+    try {
+      await addDoc(collection(db, 'products'), {
+        name,
+        category:    cat,
+        price,
+        emoji:       document.getElementById('p-emoji').value.trim(),
+        unit:        document.getElementById('p-unit').value.trim() || '1kg',
+        description: document.getElementById('p-desc').value.trim(),
+        createdAt:   serverTimestamp()
+      });
+      showToast(`${name} 등록 완료!`);
+      ['p-name','p-cat','p-price','p-emoji','p-unit','p-desc'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el.tagName === 'SELECT') el.selectedIndex = 0;
+        else el.value = '';
+      });
+      loadProducts();
+    } catch(e) {
+      showToast('등록 실패: ' + e.message, 'error');
+    }
+  });
+
+  /* 초기 로드 */
+  loadOrders();
+  loadProducts();
+</script>
+
+</body>
+</html>
